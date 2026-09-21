@@ -160,6 +160,33 @@
       flex-wrap: wrap;
     }
 
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--light);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-weight: 700;
+      color: var(--dark);
+      cursor: pointer;
+    }
+
+    .switch input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
     .turn-info {
       padding: 12px 16px;
       background: #dbeafe;
@@ -416,6 +443,12 @@
             <p id="roundStatus">Noch keine Punkte eingetragen.</p>
           </div>
 
+          <div class="toolbar">
+            <button id="undoBtn" class="secondary-btn" type="button">
+              Zurück
+            </button>
+          </div>
+
           <div id="turnInfo" class="turn-info">
             Aktueller Spieler: –
           </div>
@@ -434,39 +467,48 @@
       </div>
 
       <div class="card">
-        <h2>Aktuelle Karten</h2>
+        <div class="game-top">
+          <h2>Aktuelle Karten</h2>
 
-        <div class="score-summary">
-          <div class="summary-item">
-            <small>Zahlenkarten</small>
-            <strong id="numberSum">0</strong>
-          </div>
-
-          <div class="summary-item">
-            <small>x2</small>
-            <strong id="multiplierValue">×1</strong>
-          </div>
-
-          <div class="summary-item">
-            <small>Bonus-Karten</small>
-            <strong id="bonusSum">0</strong>
-          </div>
-
-          <div id="sevenBonusBox" class="summary-item">
-            <small>7er-Bonus</small>
-            <strong id="sevenBonus">0</strong>
-          </div>
+          <label class="switch">
+            <input id="calculationToggle" type="checkbox" checked />
+            <span>Berechnungen anzeigen</span>
+          </label>
         </div>
 
-        <div class="score-summary">
-          <div class="summary-item">
-            <small>Berechnung</small>
-            <strong id="calculation">0</strong>
+        <div id="calculationSummary">
+          <div class="score-summary">
+            <div class="summary-item">
+              <small>Zahlenkarten</small>
+              <strong id="numberSum">0</strong>
+            </div>
+
+            <div class="summary-item">
+              <small>x2</small>
+              <strong id="multiplierValue">×1</strong>
+            </div>
+
+            <div class="summary-item">
+              <small>Bonus-Karten</small>
+              <strong id="bonusSum">0</strong>
+            </div>
+
+            <div id="sevenBonusBox" class="summary-item">
+              <small>7er-Bonus</small>
+              <strong id="sevenBonus">0</strong>
+            </div>
           </div>
 
-          <div class="summary-item">
-            <small>Aktuelle Punkte</small>
-            <strong id="currentPoints">0</strong>
+          <div class="score-summary">
+            <div class="summary-item">
+              <small>Berechnung</small>
+              <strong id="calculation">0</strong>
+            </div>
+
+            <div class="summary-item">
+              <small>Aktuelle Punkte</small>
+              <strong id="currentPoints">0</strong>
+            </div>
           </div>
         </div>
 
@@ -534,6 +576,9 @@
     const nextPlayerBtn = document.getElementById("nextPlayerBtn");
     const nextRoundBtn = document.getElementById("nextRoundBtn");
     const resetBtn = document.getElementById("resetBtn");
+    const undoBtn = document.getElementById("undoBtn");
+    const calculationToggle = document.getElementById("calculationToggle");
+    const calculationSummary = document.getElementById("calculationSummary");
 
     const setupMessage = document.getElementById("setupMessage");
     const gameMessage = document.getElementById("gameMessage");
@@ -545,6 +590,8 @@
     let selectedNumbers = new Set();
     let selectedBonuses = new Set();
     let x2Selected = false;
+    let savedPlayerNames = [];
+    let historyStack = [];
 
     function showMessage(element, text) {
       element.textContent = text;
@@ -556,6 +603,12 @@
       element.classList.add("hidden");
     }
 
+    function rememberPlayerNames() {
+      savedPlayerNames = Array.from(nameInputs.querySelectorAll("input")).map(
+        (input) => input.value.trim()
+      );
+    }
+
     function createPlayerNameInputs() {
       let count = Number(playerCountInput.value);
 
@@ -563,6 +616,7 @@
       if (count > 8) count = 8;
 
       playerCountInput.value = count;
+      const previousNames = savedPlayerNames.slice(0, count);
       nameInputs.innerHTML = "";
 
       for (let i = 0; i < count; i++) {
@@ -576,14 +630,18 @@
         input.type = "text";
         input.id = `player-${i}`;
         input.placeholder = `Name Spieler ${i + 1}`;
-        input.value = `Spieler ${i + 1}`;
+        input.value = previousNames[i] || `Spieler ${i + 1}`;
         input.maxLength = 24;
+        input.addEventListener("input", rememberPlayerNames);
 
         wrapper.appendChild(label);
         wrapper.appendChild(input);
         nameInputs.appendChild(wrapper);
       }
 
+      savedPlayerNames = Array.from(nameInputs.querySelectorAll("input")).map(
+        (input) => input.value.trim()
+      );
       hideMessage(setupMessage);
     }
 
@@ -762,25 +820,22 @@
       totalRow.appendChild(totalLabel);
 
       players.forEach((player, playerIndex) => {
-  // Summe aller bereits abgeschlossenen Runden
-  const completedRoundsTotal = player.scores.reduce(
-    (sum, score) => sum + Number(score || 0),
-    0
-  );
+        const completedRoundsTotal = player.scores.reduce(
+          (sum, score) => sum + Number(score || 0),
+          0
+        );
 
-  // Punkte aus der aktuell laufenden Runde ergänzen,
-  // sobald der Spieler diese mit "Nächster Spieler" bestätigt hat
-  const currentRoundTotal =
-    roundScores[playerIndex] !== null
-      ? Number(roundScores[playerIndex])
-      : 0;
+        const currentRoundTotal =
+          roundScores[playerIndex] !== null
+            ? Number(roundScores[playerIndex])
+            : 0;
 
-  const total = completedRoundsTotal + currentRoundTotal;
+        const total = completedRoundsTotal + currentRoundTotal;
 
-  const cell = document.createElement("td");
-  cell.textContent = total;
-  totalRow.appendChild(cell);
-});
+        const cell = document.createElement("td");
+        cell.textContent = total;
+        totalRow.appendChild(cell);
+      });
 
       tbody.appendChild(totalRow);
 
@@ -803,6 +858,16 @@
       }
     }
 
+    function syncRoundControls() {
+      const allPlayersDone =
+        players.length > 0 &&
+        roundScores.length === players.length &&
+        roundScores.every((score) => score !== null);
+
+      nextPlayerBtn.disabled = allPlayersDone;
+      nextRoundBtn.classList.toggle("hidden", !allPlayersDone);
+    }
+
     function updateGameView() {
       const currentPlayer = players[currentPlayerIndex];
 
@@ -820,7 +885,43 @@
       }
 
       renderScoreTable();
+      syncRoundControls();
       updateScorePreview();
+    }
+
+    function captureHistory() {
+      historyStack.push({
+        players: players.map((player) => ({
+          name: player.name,
+          scores: [...player.scores]
+        })),
+        currentPlayerIndex,
+        currentRound,
+        roundScores: [...roundScores],
+        nextPlayerBtnDisabled: nextPlayerBtn.disabled,
+        nextRoundBtnVisible: !nextRoundBtn.classList.contains("hidden")
+      });
+    }
+
+    function undoLastAction() {
+      if (historyStack.length === 0) {
+        showMessage(gameMessage, "Es gibt nichts mehr zum Rückgängigmachen.");
+        return;
+      }
+
+      const snapshot = historyStack.pop();
+      players = snapshot.players.map((player) => ({
+        ...player,
+        scores: [...player.scores]
+      }));
+      currentPlayerIndex = snapshot.currentPlayerIndex;
+      currentRound = snapshot.currentRound;
+      roundScores = [...snapshot.roundScores];
+      nextPlayerBtn.disabled = snapshot.nextPlayerBtnDisabled;
+      nextRoundBtn.classList.toggle("hidden", !snapshot.nextRoundBtnVisible);
+      hideMessage(gameMessage);
+      resetSelectedCards();
+      updateGameView();
     }
 
     function startGame() {
@@ -838,6 +939,7 @@
         return;
       }
 
+      rememberPlayerNames();
       players = names.map((name) => ({
         name,
         scores: []
@@ -846,6 +948,7 @@
       currentPlayerIndex = 0;
       currentRound = 1;
       roundScores = new Array(players.length).fill(null);
+      historyStack = [];
 
       setupSection.classList.add("hidden");
       gameSection.classList.remove("hidden");
@@ -858,7 +961,7 @@
 
     function nextPlayer() {
       const result = calculateCurrentScore();
-
+      captureHistory();
       roundScores[currentPlayerIndex] = result.total;
 
       if (currentPlayerIndex === players.length - 1) {
@@ -888,6 +991,7 @@
         return;
       }
 
+      captureHistory();
       players.forEach((player, index) => {
         player.scores.push(roundScores[index]);
       });
@@ -911,10 +1015,12 @@
 
       if (!confirmed) return;
 
+      rememberPlayerNames();
       players = [];
       currentPlayerIndex = 0;
       currentRound = 1;
       roundScores = [];
+      historyStack = [];
 
       gameSection.classList.add("hidden");
       cardPanel.classList.add("hidden");
@@ -924,16 +1030,24 @@
       createPlayerNameInputs();
     }
 
+    function updateCalculationVisibility() {
+      const showCalculations = calculationToggle.checked;
+      calculationSummary.classList.toggle("hidden", !showCalculations);
+    }
+
     createNamesBtn.addEventListener("click", createPlayerNameInputs);
     playerCountInput.addEventListener("change", createPlayerNameInputs);
     startGameBtn.addEventListener("click", startGame);
     nextPlayerBtn.addEventListener("click", nextPlayer);
     nextRoundBtn.addEventListener("click", nextRound);
     resetBtn.addEventListener("click", resetGame);
+    undoBtn.addEventListener("click", undoLastAction);
+    calculationToggle.addEventListener("change", updateCalculationVisibility);
 
     createPlayerNameInputs();
     createCardButtons();
     updateScorePreview();
+    updateCalculationVisibility();
   </script>
 </body>
 </html>
