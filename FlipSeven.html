@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flip 7 Punktezähler</title>
+
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #16a34a;
+      --warning: #f59e0b;
+      --danger: #dc2626;
+      --dark: #111827;
+      --gray: #6b7280;
+      --light: #f3f4f6;
+      --border: #d1d5db;
+      --white: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: linear-gradient(135deg, #eff6ff, #f8fafc);
+      color: var(--dark);
+    }
+
+    .app {
+      width: min(1100px, 100%);
+      margin: 0 auto;
+      padding: 16px;
+      padding-bottom: 260px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      margin: 0;
+      color: var(--primary-dark);
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+    }
+
+    header p {
+      margin: 6px 0 0;
+      color: var(--gray);
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    h2,
+    h3 {
+      margin-top: 0;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    input,
+    select,
+    button {
+      font: inherit;
+    }
+
+    input[type="number"],
+    input[type="text"] {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: white;
+    }
+
+    .setup-row {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 16px;
+      align-items: end;
+      margin-bottom: 18px;
+    }
+
+    .name-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 16px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .primary-btn {
+      background: var(--primary);
+      color: white;
+    }
+
+    .primary-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .success-btn {
+      background: var(--success);
+      color: white;
+    }
+
+    .secondary-btn {
+      background: #e5e7eb;
+      color: var(--dark);
+    }
+
+    .danger-btn {
+      background: var(--danger);
+      color: white;
+    }
+
+    .game-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .turn-info {
+      padding: 12px 16px;
+      background: #dbeafe;
+      border-radius: 12px;
+      color: #1e3a8a;
+      font-weight: 700;
+    }
+
+    .score-table-wrapper {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      min-width: 600px;
+      border-collapse: collapse;
+      background: white;
+    }
+
+    th,
+    td {
+      padding: 12px 10px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--dark);
+      color: white;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    th:first-child,
+    td:first-child {
+      text-align: left;
+      font-weight: 700;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .total-row {
+      background: #dbeafe;
+      font-weight: 800;
+    }
+
+    .current-preview {
+      background: #fff7ed;
+      color: #9a3412;
+    }
+
+    .score-summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .summary-item {
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--light);
+      text-align: center;
+    }
+
+    .summary-item small {
+      display: block;
+      color: var(--gray);
+      margin-bottom: 4px;
+    }
+
+    .summary-item strong {
+      font-size: 1.2rem;
+    }
+
+    .seven-bonus {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .round-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    /*
+      Kartenleiste bleibt am unteren Bildschirmrand.
+      Auf kleinen Displays kann sie horizontal gescrollt werden.
+    */
+    .card-panel {
+      position: fixed;
+      z-index: 10;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -8px 25px rgba(15, 23, 42, 0.12);
+      backdrop-filter: blur(8px);
+    }
+
+    .card-panel-inner {
+      width: min(1100px, 100%);
+      margin: 0 auto;
+    }
+
+    .card-panel-title {
+      margin: 0 0 8px;
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .card-groups {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+
+    .card-group {
+      display: flex;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+
+    .card-button {
+      min-width: 50px;
+      min-height: 46px;
+      padding: 8px 10px;
+      background: white;
+      color: var(--dark);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .card-button.selected {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: white;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+    }
+
+    .card-button.bonus {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    .card-button.bonus.selected {
+      background: var(--warning);
+      color: white;
+    }
+
+    .card-button.multiplier {
+      background: #ede9fe;
+      border-color: #8b5cf6;
+      color: #5b21b6;
+    }
+
+    .card-button.multiplier.selected {
+      background: #7c3aed;
+      color: white;
+    }
+
+    .hint {
+      color: var(--gray);
+      font-size: 0.92rem;
+      margin: 8px 0 0;
+      text-align: center;
+    }
+
+    .status-message {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #fef3c7;
+      color: #92400e;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    @media (max-width: 700px) {
+      .setup-row {
+        grid-template-columns: 1fr;
+      }
+
+      .score-summary {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .card-panel {
+        padding: 9px;
+      }
+
+      .card-button {
+        min-width: 44px;
+        min-height: 42px;
+        padding: 7px 8px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <header>
+      <h1>Flip 7 Punktezähler</h1>
+      <p>Spieler verwalten, Karten auswählen und Punkte automatisch berechnen.</p>
+    </header>
+
+    <!-- Einrichtung -->
+    <section id="setupSection" class="card">
+      <h2>Spiel einrichten</h2>
+
+      <div class="setup-row">
+        <div>
+          <label for="playerCount">Anzahl Spieler</label>
+          <input id="playerCount" type="number" min="3" max="8" value="3" />
+        </div>
+
+        <div>
+          <button id="createNamesBtn" class="secondary-btn">
+            Spielernamen anzeigen
+          </button>
+        </div>
+      </div>
+
+      <div id="nameInputs" class="name-grid"></div>
+
+      <button id="startGameBtn" class="primary-btn">
+        Starte Spiel
+      </button>
+
+      <div id="setupMessage" class="status-message hidden"></div>
+    </section>
+
+    <!-- Spielbereich -->
+    <section id="gameSection" class="hidden">
+      <div class="card">
+        <div class="game-top">
+          <div>
+            <h2 id="roundTitle">Runde 1</h2>
+            <p id="roundStatus">Noch keine Punkte eingetragen.</p>
+          </div>
+
+          <div id="turnInfo" class="turn-info">
+            Aktueller Spieler: –
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Punktetabelle</h2>
+
+        <div class="score-table-wrapper">
+          <table id="scoreTable">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Aktuelle Karten</h2>
+
+        <div class="score-summary">
+          <div class="summary-item">
+            <small>Zahlenkarten</small>
+            <strong id="numberSum">0</strong>
+          </div>
+
+          <div class="summary-item">
+            <small>x2</small>
+            <strong id="multiplierValue">×1</strong>
+          </div>
+
+          <div class="summary-item">
+            <small>Bonus-Karten</small>
+            <strong id="bonusSum">0</strong>
+          </div>
+
+          <div id="sevenBonusBox" class="summary-item">
+            <small>7er-Bonus</small>
+            <strong id="sevenBonus">0</strong>
+          </div>
+        </div>
+
+        <div class="score-summary">
+          <div class="summary-item">
+            <small>Berechnung</small>
+            <strong id="calculation">0</strong>
+          </div>
+
+          <div class="summary-item">
+            <small>Aktuelle Punkte</small>
+            <strong id="currentPoints">0</strong>
+          </div>
+        </div>
+
+        <p class="hint">
+          Wähle die Karten des aktuellen Spielers aus. Eine Karte kann durch
+          erneutes Antippen wieder entfernt werden.
+        </p>
+
+        <div class="round-actions">
+          <button id="nextPlayerBtn" class="success-btn">
+            Nächster Spieler
+          </button>
+
+          <button id="nextRoundBtn" class="primary-btn hidden">
+            Nächste Runde
+          </button>
+
+          <button id="resetBtn" class="danger-btn">
+            Neues Spiel
+          </button>
+        </div>
+
+        <div id="gameMessage" class="status-message hidden"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Karten am unteren Bildschirmrand -->
+  <aside id="cardPanel" class="card-panel hidden">
+    <div class="card-panel-inner">
+      <p class="card-panel-title">Karten des aktuellen Spielers</p>
+
+      <div class="card-groups">
+        <div id="numberCards" class="card-group"></div>
+        <div id="bonusCards" class="card-group"></div>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    const playerCountInput = document.getElementById("playerCount");
+    const createNamesBtn = document.getElementById("createNamesBtn");
+    const nameInputs = document.getElementById("nameInputs");
+    const startGameBtn = document.getElementById("startGameBtn");
+    const setupSection = document.getElementById("setupSection");
+    const gameSection = document.getElementById("gameSection");
+    const cardPanel = document.getElementById("cardPanel");
+
+    const roundTitle = document.getElementById("roundTitle");
+    const roundStatus = document.getElementById("roundStatus");
+    const turnInfo = document.getElementById("turnInfo");
+    const scoreTable = document.getElementById("scoreTable");
+
+    const numberCardsContainer = document.getElementById("numberCards");
+    const bonusCardsContainer = document.getElementById("bonusCards");
+
+    const numberSumElement = document.getElementById("numberSum");
+    const multiplierValueElement = document.getElementById("multiplierValue");
+    const bonusSumElement = document.getElementById("bonusSum");
+    const sevenBonusElement = document.getElementById("sevenBonus");
+    const sevenBonusBox = document.getElementById("sevenBonusBox");
+    const calculationElement = document.getElementById("calculation");
+    const currentPointsElement = document.getElementById("currentPoints");
+
+    const nextPlayerBtn = document.getElementById("nextPlayerBtn");
+    const nextRoundBtn = document.getElementById("nextRoundBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const setupMessage = document.getElementById("setupMessage");
+    const gameMessage = document.getElementById("gameMessage");
+
+    let players = [];
+    let currentPlayerIndex = 0;
+    let currentRound = 1;
+    let roundScores = [];
+    let selectedNumbers = new Set();
+    let selectedBonuses = new Set();
+    let x2Selected = false;
+
+    function showMessage(element, text) {
+      element.textContent = text;
+      element.classList.remove("hidden");
+    }
+
+    function hideMessage(element) {
+      element.textContent = "";
+      element.classList.add("hidden");
+    }
+
+    function createPlayerNameInputs() {
+      let count = Number(playerCountInput.value);
+
+      if (count < 3) count = 3;
+      if (count > 8) count = 8;
+
+      playerCountInput.value = count;
+      nameInputs.innerHTML = "";
+
+      for (let i = 0; i < count; i++) {
+        const wrapper = document.createElement("div");
+
+        const label = document.createElement("label");
+        label.textContent = `Spieler ${i + 1}`;
+        label.setAttribute("for", `player-${i}`);
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.id = `player-${i}`;
+        input.placeholder = `Name Spieler ${i + 1}`;
+        input.value = `Spieler ${i + 1}`;
+        input.maxLength = 24;
+
+        wrapper.appendChild(label);
+        wrapper.appendChild(input);
+        nameInputs.appendChild(wrapper);
+      }
+
+      hideMessage(setupMessage);
+    }
+
+    function createCardButtons() {
+      numberCardsContainer.innerHTML = "";
+      bonusCardsContainer.innerHTML = "";
+
+      for (let number = 0; number <= 12; number++) {
+        const button = document.createElement("button");
+        button.className = "card-button";
+        button.textContent = number;
+        button.dataset.number = number;
+        button.type = "button";
+
+        button.addEventListener("click", () => {
+          toggleNumberCard(number, button);
+        });
+
+        numberCardsContainer.appendChild(button);
+      }
+
+      const x2Button = document.createElement("button");
+      x2Button.className = "card-button multiplier";
+      x2Button.textContent = "×2";
+      x2Button.type = "button";
+      x2Button.dataset.special = "x2";
+
+      x2Button.addEventListener("click", () => {
+        x2Selected = !x2Selected;
+        x2Button.classList.toggle("selected", x2Selected);
+        updateScorePreview();
+      });
+
+      bonusCardsContainer.appendChild(x2Button);
+
+      [2, 4, 6, 8, 10].forEach((bonus) => {
+        const button = document.createElement("button");
+        button.className = "card-button bonus";
+        button.textContent = `+${bonus}`;
+        button.dataset.bonus = bonus;
+        button.type = "button";
+
+        button.addEventListener("click", () => {
+          toggleBonusCard(bonus, button);
+        });
+
+        bonusCardsContainer.appendChild(button);
+      });
+    }
+
+    function toggleNumberCard(number, button) {
+      if (selectedNumbers.has(number)) {
+        selectedNumbers.delete(number);
+        button.classList.remove("selected");
+      } else {
+        selectedNumbers.add(number);
+        button.classList.add("selected");
+      }
+
+      updateScorePreview();
+    }
+
+    function toggleBonusCard(bonus, button) {
+      if (selectedBonuses.has(bonus)) {
+        selectedBonuses.delete(bonus);
+        button.classList.remove("selected");
+      } else {
+        selectedBonuses.add(bonus);
+        button.classList.add("selected");
+      }
+
+      updateScorePreview();
+    }
+
+    function calculateCurrentScore() {
+      const numberSum = [...selectedNumbers].reduce(
+        (sum, number) => sum + Number(number),
+        0
+      );
+
+      const multiplier = x2Selected ? 2 : 1;
+
+      const bonusSum = [...selectedBonuses].reduce(
+        (sum, bonus) => sum + Number(bonus),
+        0
+      );
+
+      const sevenBonus = selectedNumbers.size === 7 ? 15 : 0;
+      const intermediateSum = numberSum * multiplier;
+      const total = intermediateSum + bonusSum + sevenBonus;
+
+      return {
+        numberSum,
+        multiplier,
+        bonusSum,
+        sevenBonus,
+        intermediateSum,
+        total
+      };
+    }
+
+    function updateScorePreview() {
+      const result = calculateCurrentScore();
+
+      numberSumElement.textContent = result.numberSum;
+      multiplierValueElement.textContent = `×${result.multiplier}`;
+      bonusSumElement.textContent = result.bonusSum;
+      sevenBonusElement.textContent = result.sevenBonus;
+      currentPointsElement.textContent = result.total;
+
+      calculationElement.textContent =
+        `${result.numberSum} × ${result.multiplier} + ` +
+        `${result.bonusSum} + ${result.sevenBonus} = ${result.total}`;
+
+      sevenBonusBox.classList.toggle("seven-bonus", result.sevenBonus === 15);
+    }
+
+    function resetSelectedCards() {
+      selectedNumbers.clear();
+      selectedBonuses.clear();
+      x2Selected = false;
+
+      document.querySelectorAll(".card-button").forEach((button) => {
+        button.classList.remove("selected");
+      });
+
+      updateScorePreview();
+    }
+
+    function renderScoreTable() {
+      const thead = scoreTable.querySelector("thead");
+      const tbody = scoreTable.querySelector("tbody");
+
+      thead.innerHTML = "";
+      tbody.innerHTML = "";
+
+      const headerRow = document.createElement("tr");
+
+      const roundHeader = document.createElement("th");
+      roundHeader.textContent = "Runde";
+      headerRow.appendChild(roundHeader);
+
+      players.forEach((player) => {
+        const th = document.createElement("th");
+        th.textContent = player.name;
+        headerRow.appendChild(th);
+      });
+
+      thead.appendChild(headerRow);
+
+      const cumulativeScores = new Array(players.length).fill(0);
+
+      players[0].scores.forEach((_, roundIndex) => {
+        const row = document.createElement("tr");
+
+        const roundCell = document.createElement("td");
+        roundCell.textContent = roundIndex + 1;
+        row.appendChild(roundCell);
+
+        players.forEach((player, playerIndex) => {
+          cumulativeScores[playerIndex] += player.scores[roundIndex] || 0;
+
+          const cell = document.createElement("td");
+          cell.textContent = cumulativeScores[playerIndex];
+          row.appendChild(cell);
+        });
+
+        tbody.appendChild(row);
+      });
+
+      const totalRow = document.createElement("tr");
+      totalRow.className = "total-row";
+
+      const totalLabel = document.createElement("td");
+      totalLabel.textContent = "Gesamt";
+      totalRow.appendChild(totalLabel);
+
+      players.forEach((player, playerIndex) => {
+  // Summe aller bereits abgeschlossenen Runden
+  const completedRoundsTotal = player.scores.reduce(
+    (sum, score) => sum + Number(score || 0),
+    0
+  );
+
+  // Punkte aus der aktuell laufenden Runde ergänzen,
+  // sobald der Spieler diese mit "Nächster Spieler" bestätigt hat
+  const currentRoundTotal =
+    roundScores[playerIndex] !== null
+      ? Number(roundScores[playerIndex])
+      : 0;
+
+  const total = completedRoundsTotal + currentRoundTotal;
+
+  const cell = document.createElement("td");
+  cell.textContent = total;
+  totalRow.appendChild(cell);
+});
+
+      tbody.appendChild(totalRow);
+
+      if (roundScores.some((score) => score !== null)) {
+        const previewRow = document.createElement("tr");
+        previewRow.className = "current-preview";
+
+        const previewLabel = document.createElement("td");
+        previewLabel.textContent = `Runde ${currentRound} aktuell`;
+        previewRow.appendChild(previewLabel);
+
+        players.forEach((_, index) => {
+          const cell = document.createElement("td");
+          cell.textContent =
+            roundScores[index] === null ? "–" : roundScores[index];
+          previewRow.appendChild(cell);
+        });
+
+        tbody.appendChild(previewRow);
+      }
+    }
+
+    function updateGameView() {
+      const currentPlayer = players[currentPlayerIndex];
+
+      roundTitle.textContent = `Runde ${currentRound}`;
+      turnInfo.textContent = `Aktueller Spieler: ${currentPlayer.name}`;
+
+      const finishedPlayers = roundScores.filter((score) => score !== null).length;
+
+      if (finishedPlayers === players.length) {
+        roundStatus.textContent =
+          "Alle Spieler haben diese Runde abgeschlossen.";
+      } else {
+        roundStatus.textContent =
+          `${finishedPlayers} von ${players.length} Spielern abgeschlossen.`;
+      }
+
+      renderScoreTable();
+      updateScorePreview();
+    }
+
+    function startGame() {
+      const inputs = [...nameInputs.querySelectorAll("input")];
+
+      const names = inputs.map((input) => input.value.trim());
+
+      if (names.some((name) => name.length === 0)) {
+        showMessage(setupMessage, "Bitte gib für jeden Spieler einen Namen ein.");
+        return;
+      }
+
+      if (new Set(names.map((name) => name.toLowerCase())).size !== names.length) {
+        showMessage(setupMessage, "Bitte verwende eindeutige Spielernamen.");
+        return;
+      }
+
+      players = names.map((name) => ({
+        name,
+        scores: []
+      }));
+
+      currentPlayerIndex = 0;
+      currentRound = 1;
+      roundScores = new Array(players.length).fill(null);
+
+      setupSection.classList.add("hidden");
+      gameSection.classList.remove("hidden");
+      cardPanel.classList.remove("hidden");
+
+      hideMessage(gameMessage);
+      resetSelectedCards();
+      updateGameView();
+    }
+
+    function nextPlayer() {
+      const result = calculateCurrentScore();
+
+      roundScores[currentPlayerIndex] = result.total;
+
+      if (currentPlayerIndex === players.length - 1) {
+        nextPlayerBtn.disabled = true;
+        nextRoundBtn.classList.remove("hidden");
+
+        showMessage(
+          gameMessage,
+          "Alle Spieler sind fertig. Du kannst jetzt die nächste Runde starten."
+        );
+
+        renderScoreTable();
+        return;
+      }
+
+      currentPlayerIndex++;
+      resetSelectedCards();
+      updateGameView();
+    }
+
+    function nextRound() {
+      if (roundScores.some((score) => score === null)) {
+        showMessage(
+          gameMessage,
+          "Die Runde ist noch nicht vollständig abgeschlossen."
+        );
+        return;
+      }
+
+      players.forEach((player, index) => {
+        player.scores.push(roundScores[index]);
+      });
+
+      currentRound++;
+      currentPlayerIndex = 0;
+      roundScores = new Array(players.length).fill(null);
+
+      nextPlayerBtn.disabled = false;
+      nextRoundBtn.classList.add("hidden");
+
+      hideMessage(gameMessage);
+      resetSelectedCards();
+      updateGameView();
+    }
+
+    function resetGame() {
+      const confirmed = confirm(
+        "Möchtest du das aktuelle Spiel wirklich löschen?"
+      );
+
+      if (!confirmed) return;
+
+      players = [];
+      currentPlayerIndex = 0;
+      currentRound = 1;
+      roundScores = [];
+
+      gameSection.classList.add("hidden");
+      cardPanel.classList.add("hidden");
+      setupSection.classList.remove("hidden");
+
+      hideMessage(gameMessage);
+      createPlayerNameInputs();
+    }
+
+    createNamesBtn.addEventListener("click", createPlayerNameInputs);
+    playerCountInput.addEventListener("change", createPlayerNameInputs);
+    startGameBtn.addEventListener("click", startGame);
+    nextPlayerBtn.addEventListener("click", nextPlayer);
+    nextRoundBtn.addEventListener("click", nextRound);
+    resetBtn.addEventListener("click", resetGame);
+
+    createPlayerNameInputs();
+    createCardButtons();
+    updateScorePreview();
+  </script>
+</body>
+</html>
