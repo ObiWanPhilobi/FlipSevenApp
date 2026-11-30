@@ -142,8 +142,48 @@
     }
 
     header {
+      position: relative;
       text-align: center;
       margin-bottom: 18px;
+      padding-top: 42px;
+    }
+
+    .header-controls {
+      position: absolute;
+      top: 0;
+      right: 0;
+    }
+
+    .language-select {
+      min-height: 38px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--white);
+      color: var(--dark);
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .app-footer {
+      margin: 20px 0;
+      text-align: center;
+      color: var(--gray);
+    }
+
+    .app-footer a {
+      color: var(--primary-dark);
+      font-weight: 700;
     }
 
     header h1 {
@@ -563,22 +603,29 @@
 <body>
   <main class="app">
     <header>
-      <h1>Flip 7 Punktezähler</h1>
-      <p>Spieler verwalten, Karten auswählen und Punkte automatisch berechnen.</p>
+      <div class="header-controls">
+        <label class="visually-hidden" for="languageSelect" data-i18n="languageLabel">Sprache</label>
+        <select id="languageSelect" class="language-select" aria-label="Sprache">
+          <option value="de">🇩🇪 Deutsch</option>
+          <option value="fr">🇫🇷 Français</option>
+        </select>
+      </div>
+      <h1 data-i18n="appTitle">Flip 7 Punktezähler</h1>
+      <p data-i18n="appDescription">Spieler verwalten, Karten auswählen und Punkte automatisch berechnen.</p>
     </header>
 
     <!-- Einrichtung -->
     <section id="setupSection" class="card">
-      <h2>Spiel einrichten</h2>
+      <h2 data-i18n="setupTitle">Spiel einrichten</h2>
 
       <div class="setup-row">
         <div>
-          <label for="playerCount">Anzahl Spieler</label>
+          <label for="playerCount" data-i18n="playerCountLabel">Anzahl Spieler</label>
           <input id="playerCount" type="number" min="3" max="8" value="3" />
         </div>
 
         <div>
-          <label>Spielversion</label>
+          <label data-i18n="gameVersionLabel">Spielversion</label>
           <label class="switch" for="gameModeToggle">
             <span id="standardModeLabel">Standard</span>
             <input id="gameModeToggle" type="checkbox" />
@@ -587,7 +634,7 @@
         </div>
 
         <div>
-          <button id="createNamesBtn" class="secondary-btn">
+          <button id="createNamesBtn" class="secondary-btn" data-i18n="showNames">
             Spielernamen anzeigen
           </button>
         </div>
@@ -595,7 +642,7 @@
 
       <div id="nameInputs" class="name-grid"></div>
 
-      <button id="startGameBtn" class="primary-btn">
+      <button id="startGameBtn" class="primary-btn" data-i18n="startGame">
         Starte Spiel
       </button>
 
@@ -608,12 +655,12 @@
         <div class="game-top">
           <div>
             <h2 id="roundTitle">Runde 1</h2>
-            <p id="roundStatus">Noch keine Punkte eingetragen.</p>
+            <p id="roundStatus" data-i18n="noScoresYet">Noch keine Punkte eingetragen.</p>
           </div>
 
           <div class="toolbar">
             <span id="gameModeDisplay" class="turn-info">Standard</span>
-            <button id="undoBtn" class="secondary-btn" type="button">
+            <button id="undoBtn" class="secondary-btn" type="button" data-i18n="undo">
               Zurück
             </button>
           </div>
@@ -625,7 +672,7 @@
       </div>
 
       <div class="card">
-        <h2>Punktetabelle</h2>
+        <h2 data-i18n="scoreTable">Punktetabelle</h2>
 
         <div class="score-table-wrapper">
           <table id="scoreTable">
@@ -637,18 +684,18 @@
 
       <div class="card">
         <div class="game-top">
-          <h2>Aktuelle Karten</h2>
+          <h2 data-i18n="currentCards">Aktuelle Karten</h2>
 
           <label class="switch">
             <input id="calculationToggle" type="checkbox" checked />
-            <span>Berechnungen anzeigen</span>
+            <span data-i18n="showCalculations">Berechnungen anzeigen</span>
           </label>
         </div>
 
         <div id="calculationSummary">
           <div class="score-summary">
             <div class="summary-item">
-              <small>Zahlenkarten</small>
+              <small data-i18n="numberCardsLabel">Zahlenkarten</small>
               <strong id="numberSum">0</strong>
             </div>
 
@@ -658,44 +705,44 @@
             </div>
 
             <div id="operationTwoBox" class="summary-item">
-              <small id="operationTwoLabel">Bonus-Karten</small>
+              <small id="operationTwoLabel" data-i18n="bonusCards">Bonus-Karten</small>
               <strong id="bonusSum">0</strong>
             </div>
 
             <div id="sevenBonusBox" class="summary-item">
-              <small>7er-Bonus</small>
+              <small data-i18n="sevenBonus">7er-Bonus</small>
               <strong id="sevenBonus">0</strong>
             </div>
           </div>
 
           <div class="score-summary">
             <div class="summary-item">
-              <small>Berechnung</small>
+              <small data-i18n="calculationLabel">Berechnung</small>
               <strong id="calculation">0</strong>
             </div>
 
             <div class="summary-item">
-              <small>Aktuelle Punkte</small>
+              <small data-i18n="currentPointsLabel">Aktuelle Punkte</small>
               <strong id="currentPoints">0</strong>
             </div>
           </div>
         </div>
 
-        <p class="hint">
+        <p class="hint" data-i18n="cardHint">
           Wähle die Karten des aktuellen Spielers aus. Eine Karte kann durch
           erneutes Antippen wieder entfernt werden.
         </p>
 
         <div class="round-actions">
-          <button id="nextPlayerBtn" class="success-btn">
+          <button id="nextPlayerBtn" class="success-btn" data-i18n="nextPlayer">
             Nächster Spieler
           </button>
 
-          <button id="nextRoundBtn" class="primary-btn hidden">
+          <button id="nextRoundBtn" class="primary-btn hidden" data-i18n="nextRound">
             Nächste Runde
           </button>
 
-          <button id="resetBtn" class="danger-btn">
+          <button id="resetBtn" class="danger-btn" data-i18n="newGame">
             Neues Spiel
           </button>
         </div>
@@ -708,7 +755,7 @@
   <!-- Karten am unteren Bildschirmrand -->
   <aside id="cardPanel" class="card-panel hidden">
     <div class="card-panel-inner">
-      <p class="card-panel-title">Karten des aktuellen Spielers</p>
+      <p class="card-panel-title" data-i18n="currentPlayerCards">Karten des aktuellen Spielers</p>
 
       <div class="card-groups">
         <div id="numberCards" class="card-group"></div>
@@ -717,7 +764,111 @@
     </div>
   </aside>
 
+  <footer class="app-footer">
+    <a href="https://github.com/ObiWanPhilobi/FlipSevenApp/issues/new" target="_blank" rel="noopener noreferrer" data-i18n="reportBug">
+      Fehler auf GitHub melden
+    </a>
+  </footer>
+
   <script>
+    const translations = {
+      de: {
+        languageLabel: "Sprache",
+        appTitle: "Flip 7 Punktezähler",
+        appDescription: "Spieler verwalten, Karten auswählen und Punkte automatisch berechnen.",
+        setupTitle: "Spiel einrichten",
+        playerCountLabel: "Anzahl Spieler",
+        gameVersionLabel: "Spielversion",
+        standardMode: "Standard",
+        foulMode: "Voll Fies!",
+        showNames: "Spielernamen anzeigen",
+        startGame: "Starte Spiel",
+        noScoresYet: "Noch keine Punkte eingetragen.",
+        undo: "Zurück",
+        scoreTable: "Punktetabelle",
+        currentCards: "Aktuelle Karten",
+        showCalculations: "Berechnungen anzeigen",
+        numberCardsLabel: "Zahlenkarten",
+        bonusCards: "Bonus-Karten",
+        minusCards: "Minus-Karten",
+        sevenBonus: "7er-Bonus",
+        calculationLabel: "Berechnung",
+        currentPointsLabel: "Aktuelle Punkte",
+        cardHint: "Wähle die Karten des aktuellen Spielers aus. Eine Karte kann durch erneutes Antippen wieder entfernt werden.",
+        nextPlayer: "Nächster Spieler",
+        nextRound: "Nächste Runde",
+        newGame: "Neues Spiel",
+        currentPlayerCards: "Karten des aktuellen Spielers",
+        reportBug: "Fehler auf GitHub melden",
+        player: "Spieler {number}",
+        playerName: "Name Spieler {number}",
+        round: "Runde",
+        total: "Gesamt",
+        currentRound: "Runde {number} aktuell",
+        currentPlayer: "Aktueller Spieler: {name}",
+        allPlayersDone: "Alle Spieler haben diese Runde abgeschlossen.",
+        playersFinished: "{finished} von {total} Spielern abgeschlossen.",
+        nothingToUndo: "Es gibt nichts mehr zum Rückgängigmachen.",
+        enterPlayerNames: "Bitte gib für jeden Spieler einen Namen ein.",
+        uniquePlayerNames: "Bitte verwende eindeutige Spielernamen.",
+        nextRoundReady: "Alle Spieler sind fertig. Du kannst jetzt die nächste Runde starten.",
+        roundIncomplete: "Die Runde ist noch nicht vollständig abgeschlossen.",
+        confirmReset: "Möchtest du das aktuelle Spiel wirklich löschen?"
+      },
+      fr: {
+        languageLabel: "Langue",
+        appTitle: "Compteur de points Flip 7",
+        appDescription: "Gérez les joueurs, sélectionnez les cartes et calculez automatiquement les points.",
+        setupTitle: "Préparer la partie",
+        playerCountLabel: "Nombre de joueurs",
+        gameVersionLabel: "Mode de jeu",
+        standardMode: "Standard",
+        foulMode: "Vengeance",
+        showNames: "Afficher les noms des joueurs",
+        startGame: "Démarrer la partie",
+        noScoresYet: "Aucun point saisi pour le moment.",
+        undo: "Annuler",
+        scoreTable: "Tableau des scores",
+        currentCards: "Cartes actuelles",
+        showCalculations: "Afficher les calculs",
+        numberCardsLabel: "Cartes numérotées",
+        bonusCards: "Cartes bonus",
+        minusCards: "Cartes négatives",
+        sevenBonus: "Bonus 7",
+        calculationLabel: "Calcul",
+        currentPointsLabel: "Points actuels",
+        cardHint: "Sélectionnez les cartes du joueur actuel. Touchez à nouveau une carte pour la retirer.",
+        nextPlayer: "Joueur suivant",
+        nextRound: "Manche suivante",
+        newGame: "Nouvelle partie",
+        currentPlayerCards: "Cartes du joueur actuel",
+        reportBug: "Signaler un bug sur GitHub",
+        player: "Joueur {number}",
+        playerName: "Nom du joueur {number}",
+        round: "Manche",
+        total: "Total",
+        currentRound: "Manche {number} en cours",
+        currentPlayer: "Joueur actuel : {name}",
+        allPlayersDone: "Tous les joueurs ont terminé cette manche.",
+        playersFinished: "Joueurs ayant terminé : {finished}/{total}.",
+        nothingToUndo: "Aucune action à annuler.",
+        enterPlayerNames: "Veuillez saisir un nom pour chaque joueur.",
+        uniquePlayerNames: "Veuillez choisir des noms de joueurs différents.",
+        nextRoundReady: "Tous les joueurs ont terminé. Vous pouvez commencer la manche suivante.",
+        roundIncomplete: "La manche n'est pas encore terminée.",
+        confirmReset: "Voulez-vous vraiment supprimer la partie en cours ?"
+      }
+    };
+
+    const languageSelect = document.getElementById("languageSelect");
+    let currentLanguage = "de";
+
+    function t(key, values = {}) {
+      return translations[currentLanguage][key].replace(/\{(\w+)\}/g, (_, name) =>
+        values[name] === undefined ? `{${name}}` : values[name]
+      );
+    }
+
     const playerCountInput = document.getElementById("playerCount");
     const createNamesBtn = document.getElementById("createNamesBtn");
     const nameInputs = document.getElementById("nameInputs");
@@ -766,24 +917,61 @@
     let selectedBonuses = new Set();
     let x2Selected = false;
     let savedPlayerNames = [];
+    let savedGeneratedNames = [];
     let historyStack = [];
 
     let divisionSelected = false;
     let rainbow13Selected = false;
+    const activeMessages = new Map();
 
-    function showMessage(element, text) {
-      element.textContent = text;
+    function showMessage(element, key) {
+      activeMessages.set(element, key);
+      element.textContent = t(key);
       element.classList.remove("hidden");
     }
 
     function hideMessage(element) {
+      activeMessages.delete(element);
       element.textContent = "";
       element.classList.add("hidden");
     }
 
+    function applyTranslations() {
+      currentLanguage = languageSelect.value;
+      document.documentElement.lang = currentLanguage;
+      document.title = t("appTitle");
+
+      document.querySelectorAll("[data-i18n]").forEach((element) => {
+        element.textContent = t(element.dataset.i18n);
+      });
+
+      languageSelect.setAttribute("aria-label", t("languageLabel"));
+
+      nameInputs.querySelectorAll("input").forEach((input, index) => {
+        const label = nameInputs.querySelector(`label[for="${input.id}"]`);
+        label.textContent = t("player", { number: index + 1 });
+        input.placeholder = t("playerName", { number: index + 1 });
+        if (input.dataset.generatedName === "true") {
+          input.value = t("player", { number: index + 1 });
+        }
+      });
+      rememberPlayerNames();
+
+      activeMessages.forEach((key, element) => {
+        element.textContent = t(key);
+      });
+
+      updateGameModeLabels();
+      if (players.length > 0) {
+        updateGameView();
+      }
+    }
+
     function rememberPlayerNames() {
-      savedPlayerNames = Array.from(nameInputs.querySelectorAll("input")).map(
-        (input) => input.value.trim()
+      const inputs = Array.from(nameInputs.querySelectorAll("input"));
+      savedPlayerNames = inputs.map((input) => input.value.trim());
+      savedGeneratedNames = inputs.map(
+        (input) => input.dataset.generatedName === "true"
       );
     }
 
@@ -795,31 +983,37 @@
 
       playerCountInput.value = count;
       const previousNames = savedPlayerNames.slice(0, count);
+      const previousGeneratedNames = savedGeneratedNames.slice(0, count);
       nameInputs.innerHTML = "";
 
       for (let i = 0; i < count; i++) {
         const wrapper = document.createElement("div");
 
         const label = document.createElement("label");
-        label.textContent = `Spieler ${i + 1}`;
+        label.textContent = t("player", { number: i + 1 });
         label.setAttribute("for", `player-${i}`);
 
         const input = document.createElement("input");
         input.type = "text";
         input.id = `player-${i}`;
-        input.placeholder = `Name Spieler ${i + 1}`;
-        input.value = previousNames[i] || `Spieler ${i + 1}`;
+        input.placeholder = t("playerName", { number: i + 1 });
+        const generatedName = !previousNames[i] || previousGeneratedNames[i];
+        input.value = generatedName
+          ? t("player", { number: i + 1 })
+          : previousNames[i];
+        input.dataset.generatedName = String(generatedName);
         input.maxLength = 24;
-        input.addEventListener("input", rememberPlayerNames);
+        input.addEventListener("input", () => {
+          input.dataset.generatedName = "false";
+          rememberPlayerNames();
+        });
 
         wrapper.appendChild(label);
         wrapper.appendChild(input);
         nameInputs.appendChild(wrapper);
       }
 
-      savedPlayerNames = Array.from(nameInputs.querySelectorAll("input")).map(
-        (input) => input.value.trim()
-      );
+      rememberPlayerNames();
       hideMessage(setupMessage);
     }
 
@@ -1039,7 +1233,7 @@
       const headerRow = document.createElement("tr");
 
       const roundHeader = document.createElement("th");
-      roundHeader.textContent = "Runde";
+      roundHeader.textContent = t("round");
       headerRow.appendChild(roundHeader);
 
       players.forEach((player) => {
@@ -1074,7 +1268,7 @@
       totalRow.className = "total-row";
 
       const totalLabel = document.createElement("td");
-      totalLabel.textContent = "Gesamt";
+      totalLabel.textContent = t("total");
       totalRow.appendChild(totalLabel);
 
       players.forEach((player, playerIndex) => {
@@ -1102,7 +1296,7 @@
         previewRow.className = "current-preview";
 
         const previewLabel = document.createElement("td");
-        previewLabel.textContent = `Runde ${currentRound} aktuell`;
+        previewLabel.textContent = t("currentRound", { number: currentRound });
         previewRow.appendChild(previewLabel);
 
         players.forEach((_, index) => {
@@ -1129,17 +1323,18 @@
     function updateGameView() {
       const currentPlayer = players[currentPlayerIndex];
 
-      roundTitle.textContent = `Runde ${currentRound}`;
-      turnInfo.textContent = `Aktueller Spieler: ${currentPlayer.name}`;
+      roundTitle.textContent = `${t("round")} ${currentRound}`;
+      turnInfo.textContent = t("currentPlayer", { name: currentPlayer.name });
 
       const finishedPlayers = roundScores.filter((score) => score !== null).length;
 
       if (finishedPlayers === players.length) {
-        roundStatus.textContent =
-          "Alle Spieler haben diese Runde abgeschlossen.";
+        roundStatus.textContent = t("allPlayersDone");
       } else {
-        roundStatus.textContent =
-          `${finishedPlayers} von ${players.length} Spielern abgeschlossen.`;
+        roundStatus.textContent = t("playersFinished", {
+          finished: finishedPlayers,
+          total: players.length
+        });
       }
 
       renderScoreTable();
@@ -1163,7 +1358,7 @@
 
     function undoLastAction() {
       if (historyStack.length === 0) {
-        showMessage(gameMessage, "Es gibt nichts mehr zum Rückgängigmachen.");
+        showMessage(gameMessage, "nothingToUndo");
         return;
       }
 
@@ -1188,12 +1383,12 @@
       const names = inputs.map((input) => input.value.trim());
 
       if (names.some((name) => name.length === 0)) {
-        showMessage(setupMessage, "Bitte gib für jeden Spieler einen Namen ein.");
+        showMessage(setupMessage, "enterPlayerNames");
         return;
       }
 
       if (new Set(names.map((name) => name.toLowerCase())).size !== names.length) {
-        showMessage(setupMessage, "Bitte verwende eindeutige Spielernamen.");
+        showMessage(setupMessage, "uniquePlayerNames");
         return;
       }
 
@@ -1229,7 +1424,7 @@
 
         showMessage(
           gameMessage,
-          "Alle Spieler sind fertig. Du kannst jetzt die nächste Runde starten."
+          "nextRoundReady"
         );
 
         renderScoreTable();
@@ -1245,7 +1440,7 @@
       if (roundScores.some((score) => score === null)) {
         showMessage(
           gameMessage,
-          "Die Runde ist noch nicht vollständig abgeschlossen."
+          "roundIncomplete"
         );
         return;
       }
@@ -1268,9 +1463,7 @@
     }
 
     function resetGame() {
-      const confirmed = confirm(
-        "Möchtest du das aktuelle Spiel wirklich löschen?"
-      );
+      const confirmed = confirm(t("confirmReset"));
 
       if (!confirmed) return;
 
@@ -1294,30 +1487,36 @@
       calculationSummary.classList.toggle("hidden", !showCalculations);
     }
 
+    function updateGameModeLabels() {
+      standardModeLabel.textContent = t("standardMode");
+      foulModeLabel.textContent = t("foulMode");
+      gameModeDisplay.textContent = t(
+        gameMode === "foul" ? "foulMode" : "standardMode"
+      );
+      const operationOneLabel = document.getElementById("operationOneLabel");
+      const operationTwoLabel = document.getElementById("operationTwoLabel");
+
+      operationOneLabel.textContent = gameMode === "foul" ? "÷2" : "×2";
+      operationTwoLabel.textContent = t(gameMode === "foul" ? "minusCards" : "bonusCards");
+    }
+
     function updateGameMode() {
       gameMode = gameModeToggle.checked ? "foul" : "standard";
 
       document.body.classList.toggle("foul-mode", gameMode === "foul");
       document.body.classList.toggle("standard-mode", gameMode === "standard");
 
-      const modeName = gameMode === "foul" ? "Voll Fies!" : "Standard";
-      gameModeDisplay.textContent = modeName;
+      updateGameModeLabels();
 
-      const operationOneLabel = document.getElementById("operationOneLabel");
-      const operationTwoLabel = document.getElementById("operationTwoLabel");
       const operationOneBox = document.getElementById("operationOneBox");
       const operationTwoBox = document.getElementById("operationTwoBox");
 
       if (gameMode === "foul") {
-        operationOneLabel.textContent = "÷2";
         operationOneBox.classList.add("hidden");
-        operationTwoLabel.textContent = "Minus-Karten";
         operationTwoBox.classList.add("hidden");
         sevenBonusBox.classList.remove("hidden");
       } else {
-        operationOneLabel.textContent = "×2";
         operationOneBox.classList.remove("hidden");
-        operationTwoLabel.textContent = "Bonus-Karten";
         operationTwoBox.classList.remove("hidden");
         sevenBonusBox.classList.remove("hidden");
       }
@@ -1336,7 +1535,9 @@
     undoBtn.addEventListener("click", undoLastAction);
     calculationToggle.addEventListener("change", updateCalculationVisibility);
     gameModeToggle.addEventListener("change", updateGameMode);
+    languageSelect.addEventListener("change", applyTranslations);
 
+    applyTranslations();
     createPlayerNameInputs();
     updateGameMode();
     createCardButtons();
