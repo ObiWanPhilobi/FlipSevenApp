@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#2563eb"/>
+  <rect x="82" y="58" width="348" height="396" rx="48" fill="#eef6ff"/>
+  <rect x="101" y="77" width="310" height="358" rx="34" fill="none" stroke="#93c5fd" stroke-width="8"/>
+  <path d="M142 166h228" stroke="#f59e0b" stroke-linecap="round" stroke-width="15"/>
+  <text x="256" y="147" fill="#1d4ed8" font-family="system-ui, sans-serif" font-size="48" font-weight="800" text-anchor="middle">FLIP</text>
+  <text x="256" y="365" fill="#111827" font-family="system-ui, sans-serif" font-size="220" font-weight="900" text-anchor="middle">7</text>
+</svg>

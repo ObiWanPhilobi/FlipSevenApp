@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Flip 7 Punktezähler</title>
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
 
   <style>
     :root {
@@ -14,9 +18,10 @@
       --danger: #dc2626;
       --dark: #111827;
       --gray: #6b7280;
-      --light: #f3f4f6;
-      --border: #d1d5db;
-      --white: #ffffff;
+      --light: #dbeafe;
+      --border: #93c5fd;
+      --white: #eef6ff;
+      background: linear-gradient(135deg, #93c5fd, #bfdbfe 55%, #e0efff);
     }
 
     * {
@@ -30,6 +35,103 @@
         sans-serif;
       background: linear-gradient(135deg, #eff6ff, #f8fafc);
       color: var(--dark);
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    body.foul-mode {
+      --primary: #3b82f6;
+      --primary-dark: #60a5fa;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --dark: #e5efff;
+      --gray: #94a3b8;
+      --light: #1e293b;
+      --border: #334155;
+      --white: #0f172a;
+      background: linear-gradient(135deg, #020617, #172554);
+      color: var(--dark);
+    }
+
+    body.standard-mode {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #16a34a;
+      --warning: #f59e0b;
+      --danger: #dc2626;
+      --dark: #111827;
+      --gray: #6b7280;
+      --light: #dbeafe;
+      --border: #93c5fd;
+      --white: #eef6ff;
+      background: linear-gradient(135deg, #93c5fd, #bfdbfe 55%, #e0efff);
+      color: var(--dark);
+    }
+
+    body.standard-mode .card {
+      background: rgba(238, 246, 255, 0.94);
+      border: 1px solid #93c5fd;
+      box-shadow: 0 8px 25px rgba(30, 64, 175, 0.14);
+    }
+
+    body.standard-mode .turn-info,
+    body.standard-mode .total-row {
+      background: #dbeafe;
+      color: #1e3a8a;
+    }
+
+    body.foul-mode .card {
+      box-shadow: 0 10px 28px rgba(2, 6, 23, 0.35);
+    }
+
+    body.foul-mode th {
+      background: #020617;
+      color: #e5efff;
+    }
+
+    body.foul-mode .turn-info,
+    body.foul-mode .total-row {
+      background: #172554;
+      color: #bfdbfe;
+    }
+
+    body.foul-mode .current-preview {
+      background: #422006;
+      color: #fed7aa;
+    }
+
+    body.foul-mode .card-panel {
+      background: rgba(15, 23, 42, 0.96);
+      border-top-color: var(--border);
+    }
+
+    body.foul-mode input[type="number"],
+    body.foul-mode input[type="text"] {
+      background: #0b1220;
+      color: #e5efff;
+    }
+
+    body.foul-mode table,
+    body.foul-mode .switch {
+      background: #0f172a;
+      color: #e5efff;
+    }
+
+    body.foul-mode .summary-item,
+    body.foul-mode .status-message {
+      background: #1e293b;
+      color: #e5efff;
+    }
+
+    body.foul-mode header p,
+    body.foul-mode .hint,
+    body.foul-mode .summary-item small {
+      color: #94a3b8;
+    }
+
+    body.foul-mode .seven-bonus {
+      background: #14532d;
+      color: #dcfce7;
     }
 
     .app {
@@ -96,7 +198,7 @@
 
     .setup-row {
       display: grid;
-      grid-template-columns: 180px 1fr;
+      grid-template-columns: 180px minmax(280px, 1fr) auto;
       gap: 16px;
       align-items: end;
       margin-bottom: 18px;
@@ -311,7 +413,8 @@
 
     .card-groups {
       display: flex;
-      gap: 10px;
+      flex-direction: column;
+      gap: 8px;
       overflow-x: auto;
       padding-bottom: 4px;
       scrollbar-width: thin;
@@ -321,34 +424,67 @@
       display: flex;
       gap: 6px;
       flex: 0 0 auto;
+      width: max-content;
+      min-width: 100%;
     }
 
     .card-button {
-      min-width: 50px;
-      min-height: 46px;
-      padding: 8px 10px;
-      background: white;
-      color: var(--dark);
-      border: 2px solid var(--border);
-      border-radius: 10px;
+      position: relative;
+      display: inline-flex;
+      flex: 0 0 52px;
+      align-items: center;
+      justify-content: center;
+      width: 52px;
+      min-width: 52px;
+      height: 68px;
+      min-height: 68px;
+      padding: 8px;
+      background: #f3f0e5;
+      color: #293248;
+      border: 2px solid #c5b88e;
+      border-radius: 9px;
+      box-shadow: 0 3px 0 #b5a982, 0 5px 8px rgba(15, 23, 42, 0.16);
+      font-size: 1.05rem;
+      font-weight: 900;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .card-button::before {
+      position: absolute;
+      inset: 4px;
+      border: 1px solid currentColor;
+      border-radius: 5px;
+      content: "";
+      opacity: 0.22;
+      pointer-events: none;
     }
 
     .card-button.selected {
-      background: var(--primary);
       border-color: var(--primary-dark);
-      color: white;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.3), 0 5px 9px rgba(15, 23, 42, 0.2);
+      transform: translateY(-2px);
     }
 
     .card-button.bonus {
-      background: #fef3c7;
+      background: #fed7aa;
       border-color: #f59e0b;
-      color: #92400e;
+      color: #7c2d12;
     }
 
     .card-button.bonus.selected {
-      background: var(--warning);
-      color: white;
+      background: #fb923c;
+      border-color: #c2410c;
+    }
+
+    .card-button.bonus[data-bonus^="-"] {
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #7f1d1d;
+    }
+
+    .card-button.bonus[data-bonus^="-"].selected {
+      background: #fca5a5;
+      border-color: #b91c1c;
     }
 
     .card-button.multiplier {
@@ -357,9 +493,17 @@
       color: #5b21b6;
     }
 
-    .card-button.multiplier.selected {
-      background: #7c3aed;
+    .card-button.rainbow {
+      width: 52px;
+      background: linear-gradient(135deg, #ef4444, #f59e0b, #22c55e, #3b82f6, #a855f7);
+      border-color: #e2e8f0;
       color: white;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+      white-space: nowrap;
+    }
+
+    .card-button.rainbow.selected {
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.55);
     }
 
     .hint {
@@ -393,10 +537,25 @@
       }
 
       .card-button {
-        min-width: 44px;
-        min-height: 42px;
-        padding: 7px 8px;
+        flex-basis: 46px;
+        width: 46px;
+        min-width: 46px;
+        height: 62px;
+        min-height: 62px;
+        padding: 6px;
+        font-size: 1rem;
       }
+
+      .card-button.rainbow {
+        flex-basis: 78px;
+        width: 78px;
+        min-width: 78px;
+      }
+    }
+
+    .switch-active {
+      color: var(--primary-dark);
+      font-weight: 900;
     }
   </style>
 </head>
@@ -416,6 +575,15 @@
         <div>
           <label for="playerCount">Anzahl Spieler</label>
           <input id="playerCount" type="number" min="3" max="8" value="3" />
+        </div>
+
+        <div>
+          <label>Spielversion</label>
+          <label class="switch" for="gameModeToggle">
+            <span id="standardModeLabel">Standard</span>
+            <input id="gameModeToggle" type="checkbox" />
+            <span id="foulModeLabel">Voll Fies!</span>
+          </label>
         </div>
 
         <div>
@@ -444,6 +612,7 @@
           </div>
 
           <div class="toolbar">
+            <span id="gameModeDisplay" class="turn-info">Standard</span>
             <button id="undoBtn" class="secondary-btn" type="button">
               Zurück
             </button>
@@ -483,13 +652,13 @@
               <strong id="numberSum">0</strong>
             </div>
 
-            <div class="summary-item">
-              <small>x2</small>
+            <div id="operationOneBox" class="summary-item">
+              <small id="operationOneLabel">×2</small>
               <strong id="multiplierValue">×1</strong>
             </div>
 
-            <div class="summary-item">
-              <small>Bonus-Karten</small>
+            <div id="operationTwoBox" class="summary-item">
+              <small id="operationTwoLabel">Bonus-Karten</small>
               <strong id="bonusSum">0</strong>
             </div>
 
@@ -583,6 +752,12 @@
     const setupMessage = document.getElementById("setupMessage");
     const gameMessage = document.getElementById("gameMessage");
 
+    const gameModeToggle = document.getElementById("gameModeToggle");
+    const standardModeLabel = document.getElementById("standardModeLabel");
+    const foulModeLabel = document.getElementById("foulModeLabel");
+    const gameModeDisplay = document.getElementById("gameModeDisplay");
+
+    let gameMode = "standard";
     let players = [];
     let currentPlayerIndex = 0;
     let currentRound = 1;
@@ -592,6 +767,9 @@
     let x2Selected = false;
     let savedPlayerNames = [];
     let historyStack = [];
+
+    let divisionSelected = false;
+    let rainbow13Selected = false;
 
     function showMessage(element, text) {
       element.textContent = text;
@@ -649,7 +827,9 @@
       numberCardsContainer.innerHTML = "";
       bonusCardsContainer.innerHTML = "";
 
-      for (let number = 0; number <= 12; number++) {
+      const maxNumber = gameMode === "foul" ? 13 : 12;
+
+      for (let number = 0; number <= maxNumber; number++) {
         const button = document.createElement("button");
         button.className = "card-button";
         button.textContent = number;
@@ -661,35 +841,79 @@
         });
 
         numberCardsContainer.appendChild(button);
+
+        if (number === 13 && gameMode === "foul") {
+          const rainbowButton = document.createElement("button");
+          rainbowButton.className = "card-button rainbow";
+          rainbowButton.textContent = "13";
+          rainbowButton.type = "button";
+          rainbowButton.dataset.rainbow = "13";
+
+          rainbowButton.addEventListener("click", () => {
+            rainbow13Selected = !rainbow13Selected;
+            rainbowButton.classList.toggle("selected", rainbow13Selected);
+            updateScorePreview();
+          });
+
+          numberCardsContainer.appendChild(rainbowButton);
+        }
       }
 
-      const x2Button = document.createElement("button");
-      x2Button.className = "card-button multiplier";
-      x2Button.textContent = "×2";
-      x2Button.type = "button";
-      x2Button.dataset.special = "x2";
+      if (gameMode === "foul") {
+        const divisionButton = document.createElement("button");
+        divisionButton.className = "card-button multiplier";
+        divisionButton.textContent = "÷2";
+        divisionButton.type = "button";
 
-      x2Button.addEventListener("click", () => {
-        x2Selected = !x2Selected;
-        x2Button.classList.toggle("selected", x2Selected);
-        updateScorePreview();
-      });
-
-      bonusCardsContainer.appendChild(x2Button);
-
-      [2, 4, 6, 8, 10].forEach((bonus) => {
-        const button = document.createElement("button");
-        button.className = "card-button bonus";
-        button.textContent = `+${bonus}`;
-        button.dataset.bonus = bonus;
-        button.type = "button";
-
-        button.addEventListener("click", () => {
-          toggleBonusCard(bonus, button);
+        divisionButton.addEventListener("click", () => {
+          divisionSelected = !divisionSelected;
+          divisionButton.classList.toggle("selected", divisionSelected);
+          updateScorePreview();
         });
 
-        bonusCardsContainer.appendChild(button);
-      });
+        bonusCardsContainer.appendChild(divisionButton);
+
+        [-2, -4, -6, -8, -10].forEach((minus) => {
+          const button = document.createElement("button");
+          button.className = "card-button bonus";
+          button.textContent = `${minus}`;
+          button.dataset.bonus = minus;
+          button.type = "button";
+
+          button.addEventListener("click", () => {
+            toggleBonusCard(minus, button);
+          });
+
+          bonusCardsContainer.appendChild(button);
+        });
+      } else {
+        const x2Button = document.createElement("button");
+        x2Button.className = "card-button multiplier";
+        x2Button.textContent = "×2";
+        x2Button.type = "button";
+
+        x2Button.addEventListener("click", () => {
+          x2Selected = !x2Selected;
+          x2Button.classList.toggle("selected", x2Selected);
+          updateScorePreview();
+        });
+
+        bonusCardsContainer.appendChild(x2Button);
+
+        [2, 4, 6, 8, 10].forEach((bonus) => {
+          const button = document.createElement("button");
+          button.className = "card-button bonus";
+          button.textContent = `+${bonus}`;
+          button.dataset.bonus = bonus;
+          button.type = "button";
+
+          button.addEventListener("click", () => {
+            toggleBonusCard(bonus, button);
+          });
+
+          bonusCardsContainer.appendChild(button);
+        });
+      }
     }
 
     function toggleNumberCard(number, button) {
@@ -720,15 +944,34 @@
       const numberSum = [...selectedNumbers].reduce(
         (sum, number) => sum + Number(number),
         0
-      );
+      ) + (rainbow13Selected ? 13 : 0);
+
+      if (gameMode === "foul") {
+        const minusCardsSum = [...selectedBonuses].reduce(
+          (sum, minus) => sum + Number(minus),
+          0
+        );
+        const dividedSum = divisionSelected
+          ? Math.trunc(numberSum / 2)
+          : numberSum;
+        const sevenBonus = (selectedNumbers.size + (rainbow13Selected ? 1 : 0)) >= 7 ? 15 : 0;
+        const total = Math.max(0, dividedSum + minusCardsSum + sevenBonus);
+
+        return {
+          numberSum,
+          multiplier: divisionSelected ? "÷2" : "—",
+          bonusSum: minusCardsSum,
+          sevenBonus,
+          intermediateSum: dividedSum,
+          total
+        };
+      }
 
       const multiplier = x2Selected ? 2 : 1;
-
       const bonusSum = [...selectedBonuses].reduce(
         (sum, bonus) => sum + Number(bonus),
         0
       );
-
       const sevenBonus = selectedNumbers.size === 7 ? 15 : 0;
       const intermediateSum = numberSum * multiplier;
       const total = intermediateSum + bonusSum + sevenBonus;
@@ -747,15 +990,28 @@
       const result = calculateCurrentScore();
 
       numberSumElement.textContent = result.numberSum;
-      multiplierValueElement.textContent = `×${result.multiplier}`;
-      bonusSumElement.textContent = result.bonusSum;
-      sevenBonusElement.textContent = result.sevenBonus;
+
+      if (gameMode === "foul") {
+        multiplierValueElement.textContent = result.multiplier;
+        bonusSumElement.textContent = result.bonusSum;
+        sevenBonusElement.textContent = result.sevenBonus;
+        const divisionPart = divisionSelected
+          ? `${result.numberSum} ÷ 2 = ${result.intermediateSum}`
+          : `${result.numberSum}`;
+        const minusPart = result.bonusSum === 0 ? "" : ` ${result.bonusSum}`;
+        const bonusPart = result.sevenBonus === 0 ? "" : ` + ${result.sevenBonus}`;
+        calculationElement.textContent =
+          `${divisionPart}${minusPart}${bonusPart} = ${result.total}`;
+      } else {
+        multiplierValueElement.textContent = `×${result.multiplier}`;
+        bonusSumElement.textContent = result.bonusSum;
+        sevenBonusElement.textContent = result.sevenBonus;
+        calculationElement.textContent =
+          `${result.numberSum} × ${result.multiplier} + ` +
+          `${result.bonusSum} + ${result.sevenBonus} = ${result.total}`;
+      }
+
       currentPointsElement.textContent = result.total;
-
-      calculationElement.textContent =
-        `${result.numberSum} × ${result.multiplier} + ` +
-        `${result.bonusSum} + ${result.sevenBonus} = ${result.total}`;
-
       sevenBonusBox.classList.toggle("seven-bonus", result.sevenBonus === 15);
     }
 
@@ -763,6 +1019,8 @@
       selectedNumbers.clear();
       selectedBonuses.clear();
       x2Selected = false;
+      divisionSelected = false;
+      rainbow13Selected = false;
 
       document.querySelectorAll(".card-button").forEach((button) => {
         button.classList.remove("selected");
@@ -957,6 +1215,7 @@
       hideMessage(gameMessage);
       resetSelectedCards();
       updateGameView();
+      updateGameMode();
     }
 
     function nextPlayer() {
@@ -1035,6 +1294,39 @@
       calculationSummary.classList.toggle("hidden", !showCalculations);
     }
 
+    function updateGameMode() {
+      gameMode = gameModeToggle.checked ? "foul" : "standard";
+
+      document.body.classList.toggle("foul-mode", gameMode === "foul");
+      document.body.classList.toggle("standard-mode", gameMode === "standard");
+
+      const modeName = gameMode === "foul" ? "Voll Fies!" : "Standard";
+      gameModeDisplay.textContent = modeName;
+
+      const operationOneLabel = document.getElementById("operationOneLabel");
+      const operationTwoLabel = document.getElementById("operationTwoLabel");
+      const operationOneBox = document.getElementById("operationOneBox");
+      const operationTwoBox = document.getElementById("operationTwoBox");
+
+      if (gameMode === "foul") {
+        operationOneLabel.textContent = "÷2";
+        operationOneBox.classList.add("hidden");
+        operationTwoLabel.textContent = "Minus-Karten";
+        operationTwoBox.classList.add("hidden");
+        sevenBonusBox.classList.remove("hidden");
+      } else {
+        operationOneLabel.textContent = "×2";
+        operationOneBox.classList.remove("hidden");
+        operationTwoLabel.textContent = "Bonus-Karten";
+        operationTwoBox.classList.remove("hidden");
+        sevenBonusBox.classList.remove("hidden");
+      }
+
+      resetSelectedCards();
+      createCardButtons();
+      updateScorePreview();
+    }
+
     createNamesBtn.addEventListener("click", createPlayerNameInputs);
     playerCountInput.addEventListener("change", createPlayerNameInputs);
     startGameBtn.addEventListener("click", startGame);
@@ -1043,11 +1335,22 @@
     resetBtn.addEventListener("click", resetGame);
     undoBtn.addEventListener("click", undoLastAction);
     calculationToggle.addEventListener("change", updateCalculationVisibility);
+    gameModeToggle.addEventListener("change", updateGameMode);
 
     createPlayerNameInputs();
+    updateGameMode();
     createCardButtons();
     updateScorePreview();
     updateCalculationVisibility();
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch((error) => {
+          console.error("Service Worker konnte nicht registriert werden:", error);
+        });
+      });
+    }
   </script>
 </body>
 </html>
